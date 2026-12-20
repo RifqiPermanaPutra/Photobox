@@ -85,6 +85,29 @@ export async function device(env, { skew = 0, init, width = 375, height = 812, .
   return page
 }
 
+/** Melarang jalur langsung, seperti dua jaringan yang tidak bisa saling terhubung. Pakai sebagai `init`. */
+export const relayOnly = () => {
+  const Real = RTCPeerConnection
+  window.__pcs = []
+  window.RTCPeerConnection = class extends Real {
+    constructor(config) {
+      super({ ...config, iceTransportPolicy: 'relay' })
+      window.__pcs.push(this)
+    }
+  }
+}
+
+/** Jenis jalur tiap sambungan yang hidup: host, srflx, atau relay. */
+export const routes = (page) =>
+  page.evaluate(async () => {
+    const out = []
+    for (const pc of window.__pcs.filter((p) => p.connectionState === 'connected')) {
+      const stats = await pc.getStats()
+      stats.forEach((s) => s.type === 'candidate-pair' && s.nominated && out.push(stats.get(s.localCandidateId).candidateType))
+    }
+    return out
+  })
+
 export const status = (page, text, timeout = 15000) =>
   page.locator('[data-testid=status]', { hasText: text }).waitFor({ timeout })
 

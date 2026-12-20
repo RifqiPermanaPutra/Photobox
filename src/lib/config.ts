@@ -9,9 +9,15 @@ const list = (value?: string) =>
     .filter(Boolean)
 
 const stunUrls = list(env.VITE_STUN_URLS)
-const turnUrls = list(env.VITE_TURN_URLS)
+/** "host:port" saja juga diterima: dilengkapi menjadi jalur UDP dan TCP. */
+const turnUrls = list(env.VITE_TURN_URLS).flatMap((url) =>
+  /^turns?:/.test(url) ? [url] : [`turn:${url}?transport=udp`, `turn:${url}?transport=tcp`],
+)
+const username = env.VITE_TURN_USERNAME?.trim()
+const credential = env.VITE_TURN_CREDENTIAL?.trim()
 
-export const hasTurn = turnUrls.length > 0
+// Alamat tanpa kredensial ditolak browser, jadi ketiganya harus ada.
+export const hasTurn = Boolean(turnUrls.length && username && credential)
 
 const iceServers: RTCIceServer[] = [
   { urls: stunUrls.length ? stunUrls : ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
@@ -19,8 +25,8 @@ const iceServers: RTCIceServer[] = [
 if (hasTurn) {
   iceServers.push({
     urls: turnUrls,
-    username: env.VITE_TURN_USERNAME ?? '',
-    credential: env.VITE_TURN_CREDENTIAL ?? '',
+    username,
+    credential,
   })
 }
 

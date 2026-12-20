@@ -25,7 +25,7 @@ jobs:
       - run: npm run build
         env:
           # Opsional. Nilai ini ikut tertulis di berkas situs dan bisa dibaca pengunjung.
-          VITE_TURN_URLS: ${{ secrets.VITE_TURN_URLS }}
+          VITE_TURN_URLS: ${{ secrets.VITE_TURN_URLS || 'free.expressturn.com:3478' }}
           VITE_TURN_USERNAME: ${{ secrets.VITE_TURN_USERNAME }}
           VITE_TURN_CREDENTIAL: ${{ secrets.VITE_TURN_CREDENTIAL }}
       - uses: actions/upload-pages-artifact@v5

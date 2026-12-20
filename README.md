@@ -20,13 +20,19 @@ Uji otomatis memakai Chrome atau Edge yang terpasang. Lokasi lain: isi `CHROME_P
 
 ## Server TURN
 
-Tanpa TURN, sebagian jaringan seluler tidak bisa saling tersambung. Salin `.env.example` menjadi `.env.local`, lalu isi:
+TURN meneruskan data bila dua jaringan tidak bisa terhubung langsung, misalnya Wi-Fi dengan data seluler. Tanpa TURN, pasangan seperti itu gagal tersambung.
+
+Layanan yang dipakai: [ExpressTURN](https://www.expressturn.com/), paket gratis 1000 GB per bulan. Username dan password ada di dasbornya setelah mendaftar.
+
+Untuk build di komputer sendiri, salin `.env.example` menjadi `.env.local`, lalu isi:
 
 ```
-VITE_TURN_URLS=turn:turn.contoh.com:3478?transport=udp,turns:turn.contoh.com:443?transport=tcp
+VITE_TURN_URLS=free.expressturn.com:3478
 VITE_TURN_USERNAME=...
 VITE_TURN_CREDENTIAL=...
 ```
+
+Alamat tanpa awalan `turn:` dipakai lewat UDP dan TCP. Beberapa alamat dipisah koma.
 
 Nilai dibaca saat build, jadi build ulang setelah mengubahnya. Semua nilai `VITE_*` bisa dibaca siapa pun lewat browser. Pakai kredensial yang kuotanya terbatas dan bisa diganti.
 
@@ -40,7 +46,7 @@ Bila build dijalankan oleh layanan hosting, isi variabel TURN di pengaturan envi
 
 Setiap push ke `main` membangun dan memasang situs lewat `.github/workflows/pages.yml`. Sekali saja, buka Settings > Pages di repo dan pilih **GitHub Actions** sebagai Source.
 
-Untuk TURN, isi secret `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, dan `VITE_TURN_CREDENTIAL` di Settings > Secrets and variables > Actions, lalu jalankan ulang workflow. Nilainya ikut tertulis di berkas situs, jadi pakai kredensial yang dibatasi kuotanya.
+Untuk TURN, isi secret `VITE_TURN_USERNAME` dan `VITE_TURN_CREDENTIAL` di Settings > Secrets and variables > Actions, lalu jalankan ulang workflow. Secret `VITE_TURN_URLS` hanya perlu bila memakai layanan selain ExpressTURN. Nilainya ikut tertulis di berkas situs, jadi pakai kredensial yang dibatasi kuotanya.
 
 ## Menguji di dua HP dengan jaringan berbeda
 
@@ -54,7 +60,7 @@ Untuk TURN, isi secret `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, dan `VITE_TURN_CR
 8. Uji ruang penuh: buka tautan yang sama dari perangkat ketiga.
 9. Unduh PNG di kedua HP, lalu coba **Bagikan**.
 
-Memastikan TURN bekerja: build dengan `VITE_ICE_POLICY=relay`, unggah, lalu ulangi langkah 3 dan 4. Bila tersambung, TURN berfungsi. Kosongkan lagi setelah selesai.
+Memastikan TURN bekerja: jalankan `node tests/daring.mjs`. Bagian `turn` melarang jalur langsung, jadi hanya lulus bila TURN di situs berfungsi.
 
 Bila status **Tidak bisa tersambung** muncul, ruang ditemukan tetapi jaringan memblokir sambungan: periksa isian TURN, dan sertakan alamat `turns:` di port 443.
 

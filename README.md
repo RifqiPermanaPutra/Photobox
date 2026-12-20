@@ -36,6 +36,12 @@ Unggah isi `dist/` ke hosting statis apa pun yang memakai **https** (GitHub Page
 
 Bila build dijalankan oleh layanan hosting, isi variabel TURN di pengaturan environment layanan itu.
 
+### GitHub Pages
+
+Setiap push ke `main` membangun dan memasang situs lewat `.github/workflows/pages.yml`. Sekali saja, buka Settings > Pages di repo dan pilih **GitHub Actions** sebagai Source.
+
+Untuk TURN, isi secret `VITE_TURN_URLS`, `VITE_TURN_USERNAME`, dan `VITE_TURN_CREDENTIAL` di Settings > Secrets and variables > Actions, lalu jalankan ulang workflow. Nilainya ikut tertulis di berkas situs, jadi pakai kredensial yang dibatasi kuotanya.
+
 ## Menguji di dua HP dengan jaringan berbeda
 
 1. Build dengan TURN terisi, unggah `dist/` ke hosting https.

@@ -13,6 +13,14 @@ const CHROME = [
 
 export const OUT = 'tests/out'
 
+/** Chrome dengan kamera tiruan. */
+export const launch = () =>
+  chromium.launch({
+    executablePath: CHROME,
+    headless: true,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--disable-gpu', '--disable-features=WebRtcHideLocalIpsWithMdns'],
+  })
+
 /** Server PeerJS lokal + hasil build + Chrome dengan kamera tiruan. */
 export async function startEnv({ webPort = 4179, peerPort = 9179, env = {}, dist = `${OUT}/dist` } = {}) {
   Object.assign(process.env, {
@@ -29,11 +37,7 @@ export async function startEnv({ webPort = 4179, peerPort = 9179, env = {}, dist
   })
   await build({ logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
   const web = await preview({ logLevel: 'warn', build: { outDir: dist }, preview: { port: webPort, strictPort: true, host: '127.0.0.1' } })
-  const browser = await chromium.launch({
-    executablePath: CHROME,
-    headless: true,
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--disable-gpu', '--disable-features=WebRtcHideLocalIpsWithMdns'],
-  })
+  const browser = await launch()
   return {
     url: `http://127.0.0.1:${webPort}/`,
     browser,
